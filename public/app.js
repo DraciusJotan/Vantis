@@ -6,11 +6,7 @@
   const root = document.getElementById('app');
   const state = { user: null, courses: null, pendingCount: 0, notice: null };
 
-  // ---------- Plano de fundo (arte própria, em /backdrops) ----------
-  // O site inteiro usa a arte "explosão vermelha", com camada de vidro fosco por cima (CSS).
-  function applyBackdrop() {
-    document.documentElement.style.setProperty('--backdrop-url', 'url("/backdrops/burst.svg")');
-  }
+  // O plano de fundo é fixo para todo o site, definido só em CSS (ver styles.css).
 
   // ---------- Utilidades ----------
   function el(tag, attrs, ...children) {
@@ -1859,7 +1855,6 @@
   async function route() {
     const seq = ++routeSeq;
     const hash = location.hash || '#/';
-    applyBackdrop(hash);
     const bar = loadBar();
     const slow = setTimeout(() => bar.classList.add('on'), 120);
     let m;
@@ -1913,7 +1908,6 @@
   }
 
   async function boot() {
-    applyBackdrop();
     mount(el('div', { class: 'loading', role: 'status' }, el('span', { class: 'spinner', 'aria-hidden': 'true' }), el('span', { class: 'sr-only', text: 'Carregando' })));
     try { state.user = (await api('/api/me')).user; } catch { state.user = null; }
     render();

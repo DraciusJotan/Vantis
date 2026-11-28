@@ -808,28 +808,18 @@ main:focus { outline: none; }
   --line-2: rgba(255, 150, 150, 0.16);
   --glass: 14px;
 }
-html { background: var(--bg); }
-body { background: transparent; }  /* deixa o fundo (body::before) aparecer */
+html { background: #0c0708; }
+body { background: transparent; }  /* deixa o fundo (body::after) aparecer */
 
-/* Fundo único do site: arte "explosão vermelha" ORIGINAL (própria), com leve deriva. */
-body::before {
-  content: ""; position: fixed; inset: -6%; z-index: -2; pointer-events: none;
-  background: var(--backdrop-url, url("/backdrops/burst.svg")) center / cover no-repeat;
-  animation: drift 90s ease-in-out infinite alternate;
-  will-change: transform;
-}
-/* Camada de vidro fosco sobre todo o fundo: desfoca a arte e acrescenta brilho de vidro. */
+/* Fundo FIXO do site: calmo e estático, para destacar texto e exercícios.
+   Um leve brilho vermelho dá identidade sem poluir a leitura. */
 body::after {
   content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  -webkit-backdrop-filter: blur(7px) saturate(1.1);
-  backdrop-filter: blur(7px) saturate(1.1);
   background:
-    linear-gradient(135deg, rgba(255,255,255,.06), rgba(255,255,255,0) 38%),
-    linear-gradient(180deg, rgba(8,3,4,.58), rgba(8,3,4,.36) 42%, rgba(8,3,4,.64)),
-    radial-gradient(130% 100% at 50% 0%, transparent 52%, rgba(0,0,0,.5));
+    radial-gradient(135% 95% at 50% -12%, rgba(182,32,48,.22), transparent 60%),
+    radial-gradient(80% 60% at 88% 112%, rgba(120,18,30,.14), transparent 62%),
+    linear-gradient(180deg, #100809, #0a0506);
 }
-@keyframes drift { from { transform: scale(1.04) translate(-1%, -0.6%); } to { transform: scale(1.1) translate(1%, 0.6%); } }
-@media (prefers-reduced-motion: reduce) { body::before { animation: none; transform: scale(1.04); } }
 
 /* Painéis de vidro fosco */
 .topbar, .hero, .resume, .course, .notice, .set-card, .menu, .toast, .signal-card,
