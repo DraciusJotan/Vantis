@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>VANTIS</title>
+  <link rel="icon" href="/vantis.webp?v=2" type="image/webp">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <noscript>O VANTIS precisa de JavaScript habilitado.</noscript>
+  <div id="app" aria-live="polite"></div>
+  <dialog id="confirm-dialog">
+    <form method="dialog">
+      <h2 id="confirm-title"></h2>
+      <p id="confirm-text"></p>
+      <div class="dialog-actions">
+        <button value="cancel" class="btn ghost">Cancelar</button>
+        <button value="ok" class="btn danger" id="confirm-ok">Confirmar</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

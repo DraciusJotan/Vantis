@@ -1,0 +1,19 @@
+# Dependências
+node_modules/
+
+# Segredos — NUNCA versionar (contém a senha do banco)
+.env
+.env.*
+!.env.example
+
+# Dados locais: banco SQLite, base de geolocalização, etc.
+data/
+*.db
+*.db-shm
+*.db-wal
+
+# Diversos
+*.log
+.vercel/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,23 @@
+# Blueprint do Render: um serviço web Node sempre ligado (mantém a geolocalização e as tarefas de fundo).
+# Importe este repositório em https://render.com > New > Blueprint.
+services:
+  - type: web
+    name: vantis
+    runtime: node
+    region: virginia        # mesma região do Supabase (us-east-1); se indisponível, troque por "ohio"
+    plan: free              # troque por "starter" (US$ 7/mês) para não hibernar e ter disco persistente
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0       # Render precisa que o app escute em 0.0.0.0 (não 127.0.0.1)
+      - key: TRUST_PROXY
+        value: "1"           # usa o IP real do visitante (x-forwarded-for) atrás do proxy do Render
+      - key: DATABASE_URL
+        sync: false          # você preenche no painel do Render (não fica no repositório)
+      - key: DB_PASSWORD
+        sync: false          # idem — senha do banco, sem precisar de URL-encode

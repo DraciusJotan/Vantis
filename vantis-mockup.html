@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prévia VANTIS</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #15100f;
+      --panel: #201817;
+      --panel-hover: #2a1f1d;
+      --line: #352624;
+      --line-light: #45302d;
+      --text: #f3eae8;
+      --secondary: #ccbbb8;
+      --muted: #a08d8a;
+      --red: #e8404a;
+      --green: #3ddc97;
+      --font: "Segoe UI", system-ui, -apple-system, sans-serif;
+      --display: Bahnschrift, "DIN Alternate", "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 var(--font); }
+    a { color: inherit; text-decoration: none; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 25px;
+      height: 62px;
+      padding: 0 max(20px, calc((100% - 1220px) / 2));
+      border-bottom: 1px solid var(--line);
+      background: rgba(21, 16, 15, .96);
+    }
+    .brand { display: flex; align-items: center; gap: 9px; color: var(--text); }
+    .brand img { width: 30px; height: 30px; object-fit: contain; mix-blend-mode: screen; }
+    .brand strong { font: 600 14px var(--display); letter-spacing: .24em; }
+    nav { display: flex; flex: 1; gap: 4px; }
+    nav a { padding: 7px 12px; border-radius: 7px; color: var(--secondary); font-size: 14px; }
+    nav a.active, nav a:hover { background: var(--panel-hover); color: var(--text); }
+    .account { display: flex; align-items: center; gap: 10px; color: var(--secondary); font-size: 14px; }
+    .avatar { display: grid; width: 32px; height: 32px; place-items: center; border: 1px solid var(--line-light); border-radius: 50%; background: var(--panel-hover); color: var(--red); }
+
+    main { width: min(1180px, calc(100% - 48px)); margin: 0 auto; padding: 28px 0 64px; }
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 190px;
+      align-items: center;
+      gap: 30px;
+      min-height: 270px;
+      margin-bottom: 28px;
+      padding: 34px 40px;
+      border: 1px solid var(--line-light);
+      border-radius: 16px;
+      background: #1b1413;
+      animation: appear .35s ease-out both;
+    }
+    .hero-copy { max-width: 650px; }
+    .hero h1 { margin: 0 0 5px; font: 500 42px/1.15 var(--display); letter-spacing: -.02em; }
+    .welcome { margin: 0 0 20px; color: var(--muted); font-size: 14px; }
+    .next-label { margin-bottom: 4px; color: #f0646c; font-size: 11px; font-weight: 600; letter-spacing: .1em; }
+    .next-title { margin: 0 0 3px; font: 600 21px var(--display); }
+    .next-course { margin: 0 0 20px; color: var(--muted); font-size: 13px; }
+    .button {
+      display: inline-flex;
+      align-items: center;
+      min-height: 42px;
+      padding: 0 18px;
+      border-radius: 8px;
+      background: var(--red);
+      color: #fff;
+      font-weight: 600;
+      transition: background .16s, transform .16s;
+    }
+    .button:hover { background: #f0525c; transform: translateY(-1px); }
+    .completion { display: grid; justify-items: center; gap: 13px; }
+    .ring {
+      display: grid;
+      width: 138px;
+      aspect-ratio: 1;
+      place-items: center;
+      border: 8px solid #493330;
+      border-radius: 50%;
+    }
+    .ring span { text-align: center; }
+    .ring strong { display: block; font: 500 34px var(--display); }
+    .ring small { color: var(--muted); font-size: 10px; letter-spacing: .12em; }
+    .completion > span { color: var(--muted); font-size: 12px; }
+
+    .course { overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); animation: appear .4s .08s ease-out both; }
+    .course-header { display: flex; align-items: center; justify-content: space-between; gap: 22px; padding: 20px 24px; border-bottom: 1px solid var(--line); }
+    .course-header h2 { margin: 0 0 3px; font: 600 20px var(--display); }
+    .course-header p { margin: 0; color: var(--muted); font-size: 13px; }
+    .course-progress { width: 200px; flex: 0 0 200px; color: var(--muted); font-size: 12px; text-align: right; }
+    .progress-label { display: flex; justify-content: space-between; margin-bottom: 7px; }
+    .bar { height: 5px; overflow: hidden; border-radius: 5px; background: #352624; }
+    .bar i { display: block; width: 0; height: 100%; background: var(--red); animation: fill .8s .25s ease-out both; }
+    .modules { display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px; padding: 10px 14px 14px; }
+    .module {
+      display: grid;
+      grid-template-columns: 28px minmax(0, 1fr) 16px;
+      align-items: center;
+      gap: 10px;
+      min-height: 43px;
+      padding: 5px 10px;
+      border-radius: 7px;
+      color: var(--secondary);
+      font-size: 14px;
+      transition: background .15s, color .15s;
+    }
+    .module:hover { background: var(--panel-hover); color: var(--text); }
+    .number { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+    .check { width: 15px; height: 15px; border: 1px solid var(--line-light); border-radius: 50%; }
+    .section { margin: 32px 0 14px; font: 600 19px var(--display); }
+    .other-courses { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .other-course { padding: 16px 18px; border: 1px solid var(--line); border-radius: 11px; background: var(--panel); transition: border-color .16s, transform .16s; }
+    .other-course:hover { border-color: var(--line-light); transform: translateY(-1px); }
+    .other-course strong { display: block; margin-bottom: 3px; font-size: 14px; }
+    .other-course span { color: var(--muted); font-size: 12px; }
+    .preview-note { margin: 22px 0 0; color: #756562; font-size: 11px; text-align: right; }
+    @keyframes appear { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fill { from { width: 0; } to { width: 0; } }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+    @media (max-width: 700px) {
+      .topbar { gap: 10px; padding: 0 12px; }
+      .brand strong { display: none; }
+      nav { overflow-x: auto; }
+      nav a { padding: 7px 8px; white-space: nowrap; }
+      .account > span:last-child { display: none; }
+      main { width: calc(100% - 28px); padding-top: 18px; }
+      .hero { grid-template-columns: 1fr; gap: 22px; padding: 25px 22px; }
+      .hero h1 { font-size: 34px; }
+      .completion { grid-template-columns: auto 1fr; justify-items: start; }
+      .ring { width: 68px; border-width: 5px; }
+      .ring strong { font-size: 20px; }
+      .ring small { font-size: 7px; }
+      .course-header { align-items: flex-start; flex-direction: column; gap: 14px; padding: 18px; }
+      .course-progress { width: 100%; flex: auto; text-align: left; }
+      .modules { grid-template-columns: 1fr; padding: 8px; }
+      .other-courses { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="VANTIS">
+      <img src="public/vantis.webp" alt="">
+      <strong>VANTIS</strong>
+    </a>
+    <nav aria-label="Navegação principal">
+      <a class="active" href="#">Estudos</a>
+      <a href="#">Prática</a>
+      <a href="#">Painel</a>
+    </nav>
+    <div class="account"><span class="avatar">P</span><span>Postt⌄</span></div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <h1>Postt</h1>
+        <p class="welcome">Sua missão começa aqui</p>
+        <div class="next-label">PRÓXIMO MÓDULO</div>
+        <h2 class="next-title">Aviso institucional e escopo</h2>
+        <p class="next-course">Módulo 00 · Formação Completa em Engenharia Social</p>
+        <a class="button" href="#">Começar</a>
+      </div>
+      <div class="completion">
+        <div class="ring"><span><strong>0%</strong><small>CONCLUÍDO</small></span></div>
+        <span>0 de 38 módulos</span>
+      </div>
+    </section>
+
+    <section class="course">
+      <header class="course-header">
+        <div>
+          <h2>Formação Completa em Engenharia Social</h2>
+          <p>Do nível básico ao avançado · Academia de Inteligência Defensiva · Edição 1.0</p>
+        </div>
+        <div class="course-progress">
+          <div class="progress-label"><span>Progresso</span><span>0 / 14</span></div>
+          <div class="bar"><i></i></div>
+        </div>
+      </header>
+      <div class="modules">
+        <a class="module" href="#"><span class="number">00</span><span>Aviso institucional e escopo</span><i class="check"></i></a>
+        <a class="module" href="#"><span class="number">07</span><span>Engenharia social avançada</span><i class="check"></i></a>
+        <a class="module" href="#"><span class="number">01</span><span>Fundamentos</span><i class="check"></i></a>
+        <a class="module" href="#"><span class="number">08</span><span>Defesa e contrainteligência</span><i class="check"></i></a>
+        <a class="module" href="#"><span class="number">02</span><span>Principais modalidades</span><i class="check"></i></a>
+        <a class="module" href="#"><span class="number">09</span><span>Aplicação na VANTIS</span><i class="check"></i></a>
+        <a class="module" href="#"><span class="number">03</span><span>Psicologia aplicada à segurança</span><i class="check"></i></a>
+        <a class="module" href="#"><span class="number">10</span><span>Formação e avaliação</span><i class="check"></i></a>
+      </div>
+    </section>
+
+    <h2 class="section">Outras formações</h2>
+    <section class="other-courses">
+      <article class="other-course"><strong>Formação Completa em Manipulação Social</strong><span>Psicologia da influência e defesa contra abusos</span></article>
+      <article class="other-course"><strong>Segurança Ofensiva e Pentest</strong><span>Prática segura em laboratório isolado</span></article>
+    </section>
+    <p class="preview-note">Prévia visual · animações leves · conteúdo demonstrativo baseado na tela atual</p>
+  </main>
+</body>
+</html>

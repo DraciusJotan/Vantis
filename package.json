@@ -1,0 +1,20 @@
+{
+  "name": "vantis",
+  "version": "1.0.0",
+  "private": true,
+  "description": "VANTIS — plataforma de estudos de cibersegurança com acesso aprovado por administradores.",
+  "main": "server/server.js",
+  "engines": {
+    "node": ">=22.13 <25"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env server/server.js",
+    "admin": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env server/admin-cli.js",
+    "db:import:sqlite": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env server/import-sqlite.js",
+    "db:check": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env server/db-check.js"
+  },
+  "dependencies": {
+    "pg": "^8.16.3"
+  },
+  "license": "UNLICENSED"
+}
