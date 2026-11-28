@@ -10,7 +10,7 @@ const { Readable } = require('node:stream');
 const { pipeline } = require('node:stream/promises');
 const { DatabaseSync } = require('node:sqlite');
 
-const { dataDir, versions } = workerData; // versions: ['2026-11', '2026-10'] (tenta a mais nova primeiro)
+const { dataDir, versions, level = 'country' } = workerData; // level: 'country' (leve) ou 'city'
 const log = (msg) => parentPort.postMessage({ type: 'log', msg });
 
 const OFFSET64 = 1n << 63n; // para guardar os 64 bits iniciais do IPv6 como inteiro com sinal, mantendo a ordem
@@ -46,7 +46,7 @@ function splitCsv(line) {
 }
 
 async function download(version, dest) {
-  const url = `https://download.db-ip.com/free/dbip-city-lite-${version}.csv.gz`;
+  const url = `https://download.db-ip.com/free/dbip-${level}-lite-${version}.csv.gz`;
   const res = await fetch(url, { headers: { 'User-Agent': 'VANTIS-geo-updater' } });
   if (!res.ok) throw Object.assign(new Error(`HTTP ${res.status} em ${url}`), { status: res.status });
   await pipeline(Readable.fromWeb(res.body), fs.createWriteStream(dest));
@@ -78,15 +78,20 @@ async function build(gzPath, outPath, version) {
   for await (const line of rl) {
     if (!line) continue;
     const f = splitCsv(line);
-    if (f.length < 8) continue;
-    const [a, b, , cc, region, city, lat, lon] = f;
-    if (cc === 'ZZ') continue; // faixas reservadas/sem local
+    let a, b, cc, region = '', city = '', lat = null, lon = null;
+    if (f.length >= 8) {            // formato cidade: start,end,continente,país,região,cidade,lat,lon
+      [a, b, , cc, region, city, lat, lon] = f;
+      lat = Number(lat); lon = Number(lon);
+    } else if (f.length === 3) {    // formato país: start,end,país
+      [a, b, cc] = f;
+    } else continue;
+    if (!cc || cc === 'ZZ') continue; // faixas reservadas/sem local
     const key = `${cc}|${region}|${city}`;
     let id = locIds.get(key);
     if (id === undefined) {
       id = locIds.size + 1;
       locIds.set(key, id);
-      insLoc.run(id, cc, region, city, Number(lat), Number(lon));
+      insLoc.run(id, cc, region, city, lat, lon);
     }
     if (a.includes(':')) {
       const s = ipv6Top64(a);
@@ -101,6 +106,7 @@ async function build(gzPath, outPath, version) {
   }
   flush4(); flush6();
   db.prepare('INSERT INTO meta (k, v) VALUES (?, ?)').run('version', version);
+  db.prepare('INSERT INTO meta (k, v) VALUES (?, ?)').run('level', level);
   db.prepare('INSERT INTO meta (k, v) VALUES (?, ?)').run('built_at', String(Date.now()));
   db.exec('COMMIT');
   db.exec('VACUUM');

@@ -15,12 +15,16 @@ catch { console.warn('[geo] node:sqlite indisponível — localização por IP d
 const DATA_DIR = process.env.VANTIS_DATA_DIR || path.join(__dirname, '..', 'data');
 const GEO_FILE = path.join(DATA_DIR, 'geo.db');
 const CHECK_EVERY_MS = 12 * 60 * 60 * 1000;
+// Nível da base: 'country' (4,6 MB — leve, funciona em host grátis, mostra o país) é o padrão;
+// 'city' (86 MB — mostra a cidade) só compensa onde há disco persistente.
+const LEVEL = process.env.VANTIS_GEO_LEVEL === 'city' ? 'city' : 'country';
 const OFFSET64 = 1n << 63n;
 const regionNames = new Intl.DisplayNames(['pt-BR'], { type: 'region' });
 
 let db = null;
 let stmts = null;
 let version = null;
+let loadedLevel = null; // nível da base atualmente carregada
 let updating = false;
 
 function open() {
@@ -34,9 +38,10 @@ function open() {
     };
     stmts.v6.setReadBigInts(true);
     version = db.prepare("SELECT v FROM meta WHERE k = 'version'").get()?.v || null;
+    loadedLevel = db.prepare("SELECT v FROM meta WHERE k = 'level'").get()?.v || 'city'; // bases antigas eram cidade
   } catch (e) {
     console.error('[geo] não foi possível abrir a base de localização:', e.message);
-    db = null; stmts = null; version = null;
+    db = null; stmts = null; version = null; loadedLevel = null;
   }
 }
 
@@ -130,12 +135,12 @@ function wantedVersions() {
 function checkForUpdate() {
   if (updating || process.env.VANTIS_GEO === 'off') return;
   const [current, previous] = wantedVersions();
-  // Já temos a do mês: nada a fazer. Se temos a do mês anterior, tentamos a nova (pode ainda não ter saído).
-  if (version === current) return;
-  const versions = version === previous ? [current] : [current, previous];
+  // Já temos a base do mês E no nível desejado: nada a fazer. Se o nível mudou, reconstrói.
+  if (version === current && loadedLevel === LEVEL) return;
+  const versions = (version === previous && loadedLevel === LEVEL) ? [current] : [current, previous];
   updating = true;
-  console.log(`[geo] buscando base de localização ${versions.join(' ou ')} em segundo plano…`);
-  const worker = new Worker(path.join(__dirname, 'geo-worker.js'), { workerData: { dataDir: DATA_DIR, versions } });
+  console.log(`[geo] buscando base de localização (${LEVEL}) ${versions.join(' ou ')} em segundo plano…`);
+  const worker = new Worker(path.join(__dirname, 'geo-worker.js'), { workerData: { dataDir: DATA_DIR, versions, level: LEVEL } });
   worker.on('message', (m) => {
     if (m.type === 'log') console.log('[geo]', m.msg);
     if (m.type === 'error') console.log('[geo] atualização adiada:', m.msg);

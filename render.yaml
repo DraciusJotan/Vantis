@@ -17,6 +17,9 @@ services:
         value: 0.0.0.0       # Render precisa que o app escute em 0.0.0.0 (não 127.0.0.1)
       - key: TRUST_PROXY
         value: "1"           # usa o IP real do visitante (x-forwarded-for) atrás do proxy do Render
+      # Localização por país (leve, funciona no plano grátis). Com disco persistente, use "city".
+      - key: VANTIS_GEO_LEVEL
+        value: country
       - key: DATABASE_URL
         sync: false          # você preenche no painel do Render (não fica no repositório)
       - key: DB_PASSWORD

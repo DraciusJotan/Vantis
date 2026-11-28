@@ -22,6 +22,14 @@ function distanceKm(a, b) {
   return 2 * R * Math.asin(Math.sqrt(h));
 }
 
+// "Longe o bastante para ser outra pessoa": por distância quando há coordenadas (base de cidade)
+// ou por local diferente quando não há (base de país — países diferentes).
+function farApart(a, b) {
+  if (a.lat != null && b.lat != null) return distanceKm(a, b) >= MIN_DISTANCE_KM;
+  return a.location && b.location && a.location !== b.location;
+}
+const gapText = (a, b) => (a.lat != null && b.lat != null ? ` (${Math.round(distanceKm(a, b))} km de distância)` : '');
+
 const fmtDuration = (ms) => {
   const min = Math.round(ms / 60000);
   if (min < 1) return 'menos de 1 min';
@@ -78,9 +86,8 @@ async function sharingSignals(userId, sessions, history) {
   const recent = sessions.filter((s) => s.locationKind === 'geo' && now - s.lastSeen <= CONCURRENT_MS);
   outer: for (let i = 0; i < recent.length; i++) {
     for (let j = i + 1; j < recent.length; j++) {
-      const km = distanceKm(recent[i], recent[j]);
-      if (km >= MIN_DISTANCE_KM) {
-        raise('alert', `Sessões abertas ao mesmo tempo em ${recent[i].location} e ${recent[j].location} (${Math.round(km)} km de distância).`);
+      if (farApart(recent[i], recent[j])) {
+        raise('alert', `Sessões abertas ao mesmo tempo em ${recent[i].location} e ${recent[j].location}${gapText(recent[i], recent[j])}.`);
         break outer;
       }
     }
@@ -91,10 +98,13 @@ async function sharingSignals(userId, sessions, history) {
   for (let i = 1; i < geoEvents.length; i++) {
     const a = geoEvents[i - 1];
     const b = geoEvents[i];
-    const km = distanceKm(a, b);
+    if (!farApart(a, b)) continue;
     const hours = Math.max((b.at - a.at) / 3600000, 1 / 60);
-    if (km >= MIN_DISTANCE_KM && km / hours > MAX_SPEED_KMH) {
-      raise('alert', `Entrada em ${a.location} e, ${fmtDuration(b.at - a.at)} depois, em ${b.location} (${Math.round(km)} km).`);
+    const hasCoords = a.lat != null && b.lat != null;
+    // Com coordenadas: rápido demais para a distância. Sem coordenadas (país): países diferentes em < 2h.
+    const impossible = hasCoords ? distanceKm(a, b) / hours > MAX_SPEED_KMH : hours < 2;
+    if (impossible) {
+      raise('alert', `Entrada em ${a.location} e, ${fmtDuration(b.at - a.at)} depois, em ${b.location}${gapText(a, b)}.`);
       break;
     }
   }

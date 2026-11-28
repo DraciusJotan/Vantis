@@ -54,8 +54,9 @@ Outros comandos de administração (só pelo servidor):
 
 ### Localização e detecção de compartilhamento
 
-- O local de cada acesso vem de uma base **offline** (DB-IP "IP to City Lite", CC BY 4.0). Nenhum IP é enviado a terceiros.
-- **Atualiza sozinha**: ao ligar e a cada 12 h, o servidor verifica se saiu a base do mês, baixa (~86 MB) e importa em segundo plano, sem derrubar o site. Ocupa ~180 MB em `data/geo.db`. Se a internet falhar, continua com a base anterior.
+- O local de cada acesso vem de uma base **offline** (DB-IP Lite, CC BY 4.0). Nenhum IP é enviado a terceiros.
+- **Dois níveis** (variável `VANTIS_GEO_LEVEL`): `country` (padrão — ~4,6 MB, mostra o país, leve o bastante para hosts grátis) ou `city` (~86 MB, mostra a cidade; só compensa onde há disco persistente).
+- **Atualiza sozinha**: ao ligar e a cada 12 h, o servidor verifica se saiu a base do mês e a importa em segundo plano, sem derrubar o site. Se a internet falhar, continua com a base anterior. Trocar o nível reconstrói a base no próximo ciclo.
 - Alertas: sessões abertas ao mesmo tempo em lugares distantes, "viagem impossível" entre duas entradas, e muitos locais/dispositivos diferentes em 30 dias. São **pistas**, não prova.
 - Em execução local tudo aparece como "Rede local". Em um servidor persistente, a cidade aproximada depende da base offline; na Vercel ela fica indisponível, pois o disco da função não é persistente.
 
