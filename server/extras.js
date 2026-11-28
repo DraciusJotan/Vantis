@@ -90,9 +90,9 @@ function gradeChoices(questions, answers, userId, prefix) {
 
 const upsertBest = {
   quiz: db.prepare(`INSERT INTO quiz_results (user_id, course_id, module_id, best, attempts, updated_at) VALUES (?, ?, ?, ?, 1, ?)
-    ON CONFLICT(user_id, course_id, module_id) DO UPDATE SET best = MAX(best, excluded.best), attempts = attempts + 1, updated_at = excluded.updated_at`),
+    ON CONFLICT(user_id, course_id, module_id) DO UPDATE SET best = MAX(best, excluded.best), attempts = quiz_results.attempts + 1, updated_at = excluded.updated_at`),
   sim: db.prepare(`INSERT INTO sim_results (user_id, scenario_id, best, attempts, updated_at) VALUES (?, ?, ?, 1, ?)
-    ON CONFLICT(user_id, scenario_id) DO UPDATE SET best = MAX(best, excluded.best), attempts = attempts + 1, updated_at = excluded.updated_at`),
+    ON CONFLICT(user_id, scenario_id) DO UPDATE SET best = MAX(best, excluded.best), attempts = sim_results.attempts + 1, updated_at = excluded.updated_at`),
 };
 
 /** Retorna true se a rota foi tratada. */
