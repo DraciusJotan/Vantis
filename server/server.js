@@ -36,6 +36,12 @@ const STATIC = {
   '/styles.css': ['styles.css', 'text/css; charset=utf-8'],
   '/vantis.webp': ['vantis.webp', 'image/webp'],
   '/backdrop.svg': ['backdrop.svg', 'image/svg+xml'],
+  '/backdrops/city.svg': ['backdrops/city.svg', 'image/svg+xml'],
+  '/backdrops/mountain.svg': ['backdrops/mountain.svg', 'image/svg+xml'],
+  '/backdrops/lowpoly.svg': ['backdrops/lowpoly.svg', 'image/svg+xml'],
+  '/backdrops/facets.svg': ['backdrops/facets.svg', 'image/svg+xml'],
+  '/backdrops/burst.svg': ['backdrops/burst.svg', 'image/svg+xml'],
+  '/backdrops/ribbons.svg': ['backdrops/ribbons.svg', 'image/svg+xml'],
 };
 
 const SECURITY_HEADERS = {

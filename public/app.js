@@ -6,6 +6,26 @@
   const root = document.getElementById('app');
   const state = { user: null, courses: null, pendingCount: 0, notice: null };
 
+  // ---------- Planos de fundo (arte própria, em /backdrops) ----------
+  const BACKDROPS = [
+    { id: 'city', label: 'Cidade ao pôr do sol' },
+    { id: 'mountain', label: 'Serra e floresta' },
+    { id: 'lowpoly', label: 'Vale low-poly' },
+    { id: 'facets', label: 'Facetas escuras' },
+    { id: 'burst', label: 'Explosão vermelha' },
+    { id: 'ribbons', label: 'Fitas vermelho e preto' },
+  ];
+  const BD_KEY = 'vantis-backdrop';
+  function currentBackdrop() {
+    const saved = localStorage.getItem(BD_KEY);
+    return BACKDROPS.some((b) => b.id === saved) ? saved : 'city';
+  }
+  function applyBackdrop(id) {
+    const bd = BACKDROPS.some((b) => b.id === id) ? id : 'city';
+    document.body.style.setProperty('--backdrop-url', `url("/backdrops/${bd}.svg")`);
+    try { localStorage.setItem(BD_KEY, bd); } catch {}
+  }
+
   // ---------- Utilidades ----------
   function el(tag, attrs, ...children) {
     const node = document.createElement(tag);
@@ -962,6 +982,24 @@
       }
     });
 
+    // Plano de fundo
+    const bdGrid = el('div', { class: 'bd-grid', role: 'radiogroup', 'aria-label': 'Plano de fundo' });
+    const markActive = (id) => bdGrid.querySelectorAll('.bd-opt').forEach((btn) => {
+      const on = btn.dataset.bd === id;
+      btn.classList.toggle('is-active', on);
+      btn.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+    BACKDROPS.forEach((b) => {
+      const opt = el('button', {
+        type: 'button', class: 'bd-opt', role: 'radio', 'data-bd': b.id,
+        title: b.label, 'aria-label': b.label,
+        style: `--thumb: url("/backdrops/${b.id}.svg")`,
+      }, el('span', { class: 'bd-name', text: b.label }));
+      opt.addEventListener('click', () => { applyBackdrop(b.id); markActive(b.id); });
+      bdGrid.append(opt);
+    });
+    markActive(currentBackdrop());
+
     return [topbar(''), el('main', { class: 'page profile-page' },
       el('header', { class: 'profile-hero' },
         el('span', { class: 'avatar xl', 'aria-hidden': 'true', text: initialOf(u) }),
@@ -979,6 +1017,7 @@
       card('Identificação', 'O nome de usuário é permanente e fica sempre visível. O apelido é opcional e pode mudar quando quiser.',
         [el('div', { class: 'identity' }, el('small', { text: 'Nome de usuário' }), el('b', { class: 'mono', text: `@${u.username}` })), nickForm]),
       card('Senha', 'Use uma senha que você não usa em nenhum outro site. Ao trocar, as outras sessões abertas são encerradas.', pwForm),
+      card('Plano de fundo', 'Escolha a arte de fundo do VANTIS. A escolha fica salva só neste dispositivo.', bdGrid),
       card('Sessões', 'Onde sua conta está conectada agora. Se aparecer algo que você não reconhece, encerre a sessão e troque a senha.',
         [sessionList(sess.sessions, revokeOwn),
           el('div', { class: 'form-actions' }, logoutAll),
@@ -1890,6 +1929,7 @@
   }
 
   async function boot() {
+    applyBackdrop(currentBackdrop());
     mount(el('div', { class: 'loading', role: 'status' }, el('span', { class: 'spinner', 'aria-hidden': 'true' }), el('span', { class: 'sr-only', text: 'Carregando' })));
     try { state.user = (await api('/api/me')).user; } catch { state.user = null; }
     render();
