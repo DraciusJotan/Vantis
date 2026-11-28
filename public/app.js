@@ -869,6 +869,22 @@
         el('p', { text: 'Por segurança, administradores só são criados ou removidos pela linha de comando do servidor.' }),
         userTable(admins, [['Usuário', nameCell], ['Acessos', accessCell]], (u) => [activityBtn(u)])),
 
+      el('section', { class: 'section' },
+        el('h2', { text: 'Limitador de tentativas' }),
+        el('p', { text: 'Se alguém vir "Muitas solicitações" ao tentar entrar ou pedir acesso, zere os contadores para liberar na hora. Útil em testes.' }),
+        el('div', { class: 'form-actions' },
+          btn('Zerar limitador', 'ghost', async (e) => {
+            const b = e.currentTarget;
+            if (!(await confirmDialog('Zerar o limitador de tentativas?',
+              'Os contadores de login, pedido de acesso e requisições serão zerados para todos. Use quando alguém estiver travado por "Muitas solicitações".', 'Zerar'))) return;
+            b.disabled = true;
+            try {
+              await api('/api/admin/rate-limits/clear', { method: 'POST' });
+              toast('Limitador zerado. Já é possível tentar de novo.', 'success');
+              route();
+            } catch (err) { b.disabled = false; toast(err.message, 'error'); }
+          }))),
+
       auditSection(events),
     );
     return [topbar('admin'), page];

@@ -157,6 +157,7 @@ class RateLimiter {
       if (fresh.length) this.hits.set(k, fresh); else this.hits.delete(k);
     }
   }
+  clear() { this.hits.clear(); } // zera os contadores em memória (o banco é limpo à parte)
 }
 
 module.exports = {

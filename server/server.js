@@ -399,6 +399,16 @@ async function handleApi(req, res, url, ctx) {
     return json(res, 200, { events: rows });
   }
 
+  if (method === 'POST' && p === '/api/admin/rate-limits/clear') {
+    const admin = requireAdmin();
+    loginIpLimiter.clear();
+    registerIpLimiter.clear();
+    apiIpLimiter.clear();
+    if (isPostgres) await db.prepare('DELETE FROM rate_limits').run();
+    await audit(admin.username, 'zerou o limitador de tentativas', null);
+    return json(res, 200, { ok: true });
+  }
+
   if (await handleExtras({ method, p, req, res, readJson, json, httpError, requireApproved, requireAdmin })) return;
   if (await handleActivity({ method, p, req, res, json, httpError, requireUser, requireAdmin, session: ctx.session })) return;
   if (await handleLabs({ method, p, req, res, readJson, json, httpError, requireApproved })) return;
