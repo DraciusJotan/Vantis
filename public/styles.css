@@ -808,25 +808,24 @@ main:focus { outline: none; }
   --line-2: rgba(255, 150, 150, 0.16);
   --glass: 14px;
 }
-html, body { background: var(--bg); }
+html { background: var(--bg); }
+body { background: transparent; }  /* deixa o fundo (body::before) aparecer */
 
-/* Fundo ambiente, 100% CSS (sem imagem): brasa que respira devagar */
+/* Fundo: arte low-poly vermelha ORIGINAL (própria), com leve deriva. O vidro a desfoca. */
 body::before {
-  content: ""; position: fixed; inset: -12%; z-index: -2; pointer-events: none;
-  background:
-    radial-gradient(38% 48% at 16% 10%, rgba(232,64,74,.20), transparent 60%),
-    radial-gradient(42% 52% at 86% 18%, rgba(150,22,34,.20), transparent 62%),
-    radial-gradient(60% 62% at 62% 98%, rgba(90,12,22,.26), transparent 66%),
-    #0b0607;
-  background-size: 190% 190%;
-  animation: ember 72s ease-in-out infinite alternate;
+  content: ""; position: fixed; inset: -4%; z-index: -2; pointer-events: none;
+  background: url("/backdrop.svg") center / cover no-repeat;
+  animation: drift 90s ease-in-out infinite alternate;
+  will-change: transform;
 }
-body::after {   /* vinheta: foca o olhar no centro, escurece as bordas */
+body::after {   /* escurece o fundo para a leitura e foca o centro */
   content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background: radial-gradient(130% 100% at 50% -10%, transparent 52%, rgba(0,0,0,.55));
+  background:
+    linear-gradient(180deg, rgba(8,3,4,.58), rgba(8,3,4,.36) 42%, rgba(8,3,4,.64)),
+    radial-gradient(130% 100% at 50% 0%, transparent 52%, rgba(0,0,0,.5));
 }
-@keyframes ember { from { background-position: 0% 10%; } to { background-position: 100% 90%; } }
-@media (prefers-reduced-motion: reduce) { body::before { animation: none; } }
+@keyframes drift { from { transform: scale(1.04) translate(-1%, -0.6%); } to { transform: scale(1.1) translate(1%, 0.6%); } }
+@media (prefers-reduced-motion: reduce) { body::before { animation: none; transform: scale(1.04); } }
 
 /* Painéis de vidro fosco */
 .topbar, .hero, .resume, .course, .notice, .set-card, .menu, .toast, .signal-card,

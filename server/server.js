@@ -35,6 +35,7 @@ const STATIC = {
   '/app.js': ['app.js', 'text/javascript; charset=utf-8'],
   '/styles.css': ['styles.css', 'text/css; charset=utf-8'],
   '/vantis.webp': ['vantis.webp', 'image/webp'],
+  '/backdrop.svg': ['backdrop.svg', 'image/svg+xml'],
 };
 
 const SECURITY_HEADERS = {
