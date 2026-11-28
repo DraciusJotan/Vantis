@@ -795,3 +795,63 @@ main:focus { outline: none; }
 .audit-tag.importantes { background: var(--accent); }
 .audit-tag.usuarios { background: var(--ok); }
 .audit-tag.avisos { background: var(--warn); }
+
+
+/* ================================================================
+   REDESIGN "console clandestino": vidro fosco sobre brasa vermelha
+   ================================================================ */
+:root {
+  --bg: #0f0809;
+  --panel: rgba(30, 20, 19, 0.60);
+  --panel-2: rgba(44, 30, 28, 0.72);
+  --line: rgba(255, 190, 190, 0.09);
+  --line-2: rgba(255, 150, 150, 0.16);
+  --glass: 14px;
+}
+html, body { background: var(--bg); }
+
+/* Fundo ambiente, 100% CSS (sem imagem): brasa que respira devagar */
+body::before {
+  content: ""; position: fixed; inset: -12%; z-index: -2; pointer-events: none;
+  background:
+    radial-gradient(38% 48% at 16% 10%, rgba(232,64,74,.20), transparent 60%),
+    radial-gradient(42% 52% at 86% 18%, rgba(150,22,34,.20), transparent 62%),
+    radial-gradient(60% 62% at 62% 98%, rgba(90,12,22,.26), transparent 66%),
+    #0b0607;
+  background-size: 190% 190%;
+  animation: ember 72s ease-in-out infinite alternate;
+}
+body::after {   /* vinheta: foca o olhar no centro, escurece as bordas */
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(130% 100% at 50% -10%, transparent 52%, rgba(0,0,0,.55));
+}
+@keyframes ember { from { background-position: 0% 10%; } to { background-position: 100% 90%; } }
+@media (prefers-reduced-motion: reduce) { body::before { animation: none; } }
+
+/* Painéis de vidro fosco */
+.topbar, .hero, .resume, .course, .notice, .set-card, .menu, .toast, .signal-card,
+.lab-mission, .quiz-wrap, .practice-card, .stats, .sim-msg, .center-card, .gate-card,
+.quiz-wrap, .flashcard .fc-face, .sim-item, .announcement {
+  -webkit-backdrop-filter: blur(var(--glass)) saturate(1.15);
+  backdrop-filter: blur(var(--glass)) saturate(1.15);
+}
+.topbar { background: rgba(15, 8, 9, 0.66); border-bottom-color: var(--line-2); }
+
+/* Campos um pouco mais opacos, para leitura */
+input, textarea, select { background: rgba(10, 6, 6, 0.55); border-color: var(--line-2); }
+input:focus, textarea:focus, select:focus { background: rgba(10, 6, 6, 0.72); }
+
+/* Assinatura: marcador "classificado" (mira) no canto do hero */
+.hero { position: relative; }
+.hero::after {
+  content: ""; position: absolute; left: 16px; top: 16px; width: 28px; height: 28px; z-index: 1;
+  border-top: 2px solid var(--accent); border-left: 2px solid var(--accent);
+  opacity: .6; pointer-events: none;
+}
+
+/* Cantos e bordas coerentes no vidro */
+.course, .set-card, .signal-card, .lab-mission, .quiz-wrap, .practice-card, .notice,
+.resume, .center-card, .announcement { border-color: var(--line-2); }
+
+/* Em telas pequenas, blur mais leve (desempenho) */
+@media (max-width: 760px) { :root { --glass: 9px; } }
