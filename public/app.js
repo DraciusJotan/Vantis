@@ -6,21 +6,10 @@
   const root = document.getElementById('app');
   const state = { user: null, courses: null, pendingCount: 0, notice: null };
 
-  // ---------- Planos de fundo (arte própria, em /backdrops) ----------
-  // Cada área do site tem um fundo fixo, para dar identidade visual à navegação.
-  function backdropForHash(hash = location.hash || '#/') {
-    if (hash.startsWith('#/admin')) return 'facets';                       // painel do administrador
-    if (hash.startsWith('#/c/')) return 'mountain';                        // leitura de módulos
-    if (hash === '#/pratica/simulacao-web' || hash === '#/pratica/laboratorio') return 'burst'; // laboratório de ataque
-    if (hash.startsWith('#/pratica/simulador') || hash === '#/pratica/flashcards' || hash === '#/pratica/revisao') return 'lowpoly'; // questões
-    if (hash.startsWith('#/pratica')) return 'facets';                     // central de prática / triagem
-    if (hash === '#/buscar' || hash === '#/salvos') return 'ribbons';      // busca e salvos
-    if (hash === '#/perfil' || hash === '#/conta') return 'ribbons';       // perfil
-    return 'city';                                                         // início
-  }
-  function applyBackdrop(hash) {
-    const bd = backdropForHash(hash);
-    document.documentElement.style.setProperty('--backdrop-url', `url("/backdrops/${bd}.svg")`);
+  // ---------- Plano de fundo (arte própria, em /backdrops) ----------
+  // O site inteiro usa a arte "explosão vermelha", com camada de vidro fosco por cima (CSS).
+  function applyBackdrop() {
+    document.documentElement.style.setProperty('--backdrop-url', 'url("/backdrops/burst.svg")');
   }
 
   // ---------- Utilidades ----------

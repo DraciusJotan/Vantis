@@ -811,16 +811,20 @@ main:focus { outline: none; }
 html { background: var(--bg); }
 body { background: transparent; }  /* deixa o fundo (body::before) aparecer */
 
-/* Fundo: arte low-poly vermelha ORIGINAL (própria), com leve deriva. O vidro a desfoca. */
+/* Fundo único do site: arte "explosão vermelha" ORIGINAL (própria), com leve deriva. */
 body::before {
-  content: ""; position: fixed; inset: -4%; z-index: -2; pointer-events: none;
-  background: var(--backdrop-url, url("/backdrops/city.svg")) center / cover no-repeat;
+  content: ""; position: fixed; inset: -6%; z-index: -2; pointer-events: none;
+  background: var(--backdrop-url, url("/backdrops/burst.svg")) center / cover no-repeat;
   animation: drift 90s ease-in-out infinite alternate;
   will-change: transform;
 }
-body::after {   /* escurece o fundo para a leitura e foca o centro */
+/* Camada de vidro fosco sobre todo o fundo: desfoca a arte e acrescenta brilho de vidro. */
+body::after {
   content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  -webkit-backdrop-filter: blur(7px) saturate(1.1);
+  backdrop-filter: blur(7px) saturate(1.1);
   background:
+    linear-gradient(135deg, rgba(255,255,255,.06), rgba(255,255,255,0) 38%),
     linear-gradient(180deg, rgba(8,3,4,.58), rgba(8,3,4,.36) 42%, rgba(8,3,4,.64)),
     radial-gradient(130% 100% at 50% 0%, transparent 52%, rgba(0,0,0,.5));
 }
