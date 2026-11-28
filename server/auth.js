@@ -37,6 +37,13 @@ function dummyHash() {
   return dummyHashPromise;
 }
 
+// Impressão digital do IP (HMAC): usada só para barrar novos cadastros de uma origem banida.
+// Guardamos o hash, nunca o IP em si. Chave: segredo do ambiente (em produção, a DATABASE_URL já é secreta).
+const IP_SECRET = process.env.VANTIS_SECRET || process.env.DATABASE_URL || 'vantis-segredo-local';
+function ipFingerprint(ip) {
+  return crypto.createHmac('sha256', IP_SECRET).update(String(ip || '')).digest('hex');
+}
+
 // ---------- Validação ----------
 const USERNAME_RE = /^[a-zA-Z0-9._-]{3,32}$/;
 
@@ -161,7 +168,7 @@ class RateLimiter {
 }
 
 module.exports = {
-  hashPassword, verifyPassword, dummyHash,
+  hashPassword, verifyPassword, dummyHash, ipFingerprint,
   validateUsername, validatePassword,
   createSession, getSession, fillSessionMeta, destroySession, destroyUserSessions, purgeExpiredSessions, publicSessionId,
   IDLE_MS, ABSOLUTE_MS,

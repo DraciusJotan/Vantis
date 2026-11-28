@@ -137,6 +137,11 @@ addColumn('users', 'nickname', "TEXT NOT NULL DEFAULT ''");
 // Privacidade de acesso: quando 1, outras pessoas (inclusive admins) veem dispositivo, local, IP e horários
 // desta conta como "desconhecido". Só a própria conta vê os dados reais. Ligado apenas pelo terminal.
 addColumn('users', 'hide_activity', 'INTEGER NOT NULL DEFAULT 0');
+// Banimento: quando 1, a conta não entra nem aparece, e novas solicitações do mesmo IP de
+// cadastro são recusadas. reg_ip_hash guarda só um HMAC do IP usado no cadastro (nunca o IP cru),
+// para barrar a criação de "outra conta" pela mesma origem.
+addColumn('users', 'banned', 'INTEGER NOT NULL DEFAULT 0');
+addColumn('users', 'reg_ip_hash', 'TEXT');
 // Contexto de cada sessão. O IP NÃO é guardado: só a versão mascarada e o local aproximado.
 addColumn('sessions', 'device', "TEXT NOT NULL DEFAULT ''");
 addColumn('sessions', 'device_type', "TEXT NOT NULL DEFAULT ''");

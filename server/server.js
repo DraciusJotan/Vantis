@@ -211,10 +211,15 @@ async function handleApi(req, res, url, ctx) {
     const pwErr = auth.validatePassword(password);
     if (pwErr) throw httpError(400, pwErr);
     const cleanNote = String(note || '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 200);
+    // Barra novas solicitações vindas de uma origem já banida (mesmo que com outro nome de usuário).
+    const regIpHash = auth.ipFingerprint(ctx.ip);
+    if (await db.prepare('SELECT 1 FROM users WHERE banned = 1 AND reg_ip_hash = ?').get(regIpHash)) {
+      throw httpError(403, 'Não foi possível concluir a solicitação de acesso.');
+    }
     const hash = await auth.hashPassword(password);
     try {
-      await db.prepare('INSERT INTO users (username, pass_hash, note, created_at) VALUES (?, ?, ?, ?)')
-        .run(username, hash, cleanNote, Date.now());
+      await db.prepare('INSERT INTO users (username, pass_hash, note, created_at, reg_ip_hash) VALUES (?, ?, ?, ?, ?)')
+        .run(username, hash, cleanNote, Date.now(), regIpHash);
     } catch (e) {
       if (e.code === '23505' || String(e.message).includes('UNIQUE')) throw httpError(409, 'Este nome de usuário não está disponível.');
       throw e;
@@ -247,6 +252,7 @@ async function handleApi(req, res, url, ctx) {
       if (lock) await audit(row.username, 'conta bloqueada temporariamente', null);
       throw generic;
     }
+    if (row.banned) throw httpError(403, 'Este acesso foi bloqueado.');
     if (row.status === 'revoked') throw httpError(403, 'Este acesso foi revogado. Fale com um administrador.');
     await db.prepare('UPDATE users SET failed_logins = 0, locked_until = 0, last_login_at = ? WHERE id = ?').run(now, row.id);
     // Rotaciona a sessão: qualquer sessão anterior neste navegador é descartada.
@@ -349,7 +355,7 @@ async function handleApi(req, res, url, ctx) {
     const viewer = requireAdmin();
     const totalModules = courses.reduce((n, c) => n + c.modules.length, 0);
     const rows = await db.prepare(`
-      SELECT u.id, u.username, u.nickname, u.role, u.status, u.note, u.created_at, u.approved_at, u.last_login_at, u.hide_activity,
+      SELECT u.id, u.username, u.nickname, u.role, u.status, u.note, u.created_at, u.approved_at, u.last_login_at, u.hide_activity, u.banned,
              a.username AS approved_by,
              (SELECT COUNT(*) FROM progress p WHERE p.user_id = u.id) AS modules_done,
              (SELECT ROUND(AVG(best)) FROM quiz_results q WHERE q.user_id = u.id) AS quiz_avg,
@@ -372,7 +378,7 @@ async function handleApi(req, res, url, ctx) {
     return json(res, 200, { users: rows, totalModules });
   }
 
-  m = p.match(/^\/api\/admin\/users\/(\d{1,10})\/(approve|revoke|delete)$/);
+  m = p.match(/^\/api\/admin\/users\/(\d{1,10})\/(approve|revoke|delete|reject|ban|unban)$/);
   if (method === 'POST' && m) {
     const admin = requireAdmin();
     const target = await db.prepare('SELECT id, username, role, status FROM users WHERE id = ?').get(Number(m[1]));
@@ -380,12 +386,24 @@ async function handleApi(req, res, url, ctx) {
     if (target.role === 'admin') throw httpError(403, 'Administradores só podem ser gerenciados pela linha de comando do servidor.');
     const action = m[2];
     if (action === 'approve') {
-      await db.prepare("UPDATE users SET status = 'approved', approved_at = ?, approved_by = ? WHERE id = ?").run(Date.now(), admin.id, target.id);
+      await db.prepare("UPDATE users SET status = 'approved', approved_at = ?, approved_by = ?, banned = 0 WHERE id = ?").run(Date.now(), admin.id, target.id);
       await audit(admin.username, 'liberou o acesso de', target.username);
     } else if (action === 'revoke') {
       await db.prepare("UPDATE users SET status = 'revoked' WHERE id = ?").run(target.id);
       await auth.destroyUserSessions(target.id);
       await audit(admin.username, 'revogou o acesso de', target.username);
+    } else if (action === 'reject') {
+      // Recusa simples: apaga a solicitação. A pessoa pode pedir de novo.
+      await db.prepare('DELETE FROM users WHERE id = ?').run(target.id);
+      await audit(admin.username, 'recusou o acesso de', target.username);
+    } else if (action === 'ban') {
+      // Banir: a conta não entra mais e novos cadastros do mesmo IP de origem são recusados.
+      await db.prepare('UPDATE users SET banned = 1 WHERE id = ?').run(target.id);
+      await auth.destroyUserSessions(target.id);
+      await audit(admin.username, 'baniu', target.username);
+    } else if (action === 'unban') {
+      await db.prepare('UPDATE users SET banned = 0 WHERE id = ?').run(target.id);
+      await audit(admin.username, 'removeu o banimento de', target.username);
     } else {
       await db.prepare('DELETE FROM users WHERE id = ?').run(target.id);
       await audit(admin.username, 'excluiu a conta de', target.username);

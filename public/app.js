@@ -778,9 +778,10 @@
     if (state.user.role !== 'admin') { location.hash = '#/'; return viewHome(); }
     const [{ users, totalModules }, { events }, { announcements }] = await Promise.all(
       [api('/api/admin/users'), api('/api/admin/audit'), api('/api/announcements')]);
-    const pending = users.filter((u) => u.status === 'pending');
-    const approved = users.filter((u) => u.status === 'approved' && u.role !== 'admin');
-    const revoked = users.filter((u) => u.status === 'revoked');
+    const pending = users.filter((u) => u.status === 'pending' && !u.banned);
+    const approved = users.filter((u) => u.status === 'approved' && u.role !== 'admin' && !u.banned);
+    const revoked = users.filter((u) => u.status === 'revoked' && !u.banned);
+    const banned = users.filter((u) => u.banned && u.role !== 'admin');
     const admins = users.filter((u) => u.role === 'admin');
     state.pendingCount = pending.length;
 
@@ -789,12 +790,19 @@
         approve: ['Liberar acesso?', `"${u.username}" poderá entrar e ver todo o conteúdo de estudos.`, 'Liberar'],
         revoke: ['Revogar acesso?', `"${u.username}" será desconectado imediatamente e não poderá mais entrar.`, 'Revogar'],
         delete: ['Excluir conta?', `A conta "${u.username}" e o progresso dela serão apagados permanentemente. Isso não pode ser desfeito.`, 'Excluir'],
+        reject: ['Recusar solicitação?', `A solicitação de "${u.username}" será apagada. A pessoa ainda poderá pedir acesso de novo.`, 'Recusar'],
+        ban: ['Recusar e banir?', `"${u.username}" não poderá mais entrar, e novas solicitações feitas da mesma origem (IP de cadastro) serão recusadas — inclusive com outro nome de usuário. Redes compartilhadas ou troca de rede podem driblar isso.`, 'Banir'],
+        unban: ['Remover banimento?', `"${u.username}" volta a poder solicitar acesso. A conta continua sem acesso até você liberar.`, 'Remover banimento'],
       };
       const [t, d, ok] = texts[action];
       if (action !== 'approve' && !(await confirmDialog(t, d, ok))) return;
       try {
         await api(`/api/admin/users/${u.id}/${action}`, { method: 'POST' });
-        toast({ approve: `Acesso de @${u.username} liberado.`, revoke: `Acesso de @${u.username} revogado.`, delete: `Conta @${u.username} excluída.` }[action], 'success');
+        toast({
+          approve: `Acesso de @${u.username} liberado.`, revoke: `Acesso de @${u.username} revogado.`,
+          delete: `Conta @${u.username} excluída.`, reject: `Solicitação de @${u.username} recusada.`,
+          ban: `@${u.username} foi banido.`, unban: `Banimento de @${u.username} removido.`,
+        }[action], 'success');
         route();
       } catch (err) { toast(err.message, 'error'); }
     };
@@ -839,7 +847,7 @@
         el('h2', { text: 'Solicitações pendentes' }),
         el('p', { text: 'Confirme por um canal que você já conhece que a pessoa realmente pediu acesso antes de liberar.' }),
         userTable(pending, [['Usuário', nameCell], ['Solicitado em', (u) => fmtDate(u.created_at)]],
-          (u) => [btn('Liberar', '', () => act(u, 'approve')), btn('Recusar', 'danger', () => act(u, 'delete'))])),
+          (u) => [btn('Liberar', '', () => act(u, 'approve')), btn('Recusar', 'ghost', () => act(u, 'reject')), btn('Recusar e banir', 'danger', () => act(u, 'ban'))])),
 
       el('section', { class: 'section' },
         el('h2', { text: 'Alunos com acesso' }),
@@ -851,14 +859,20 @@
           ['Módulos', (u) => `${u.modules_done}/${totalModules}`],
           ['Quizzes', (u) => (u.quizzes_done ? `${u.quizzes_done} · média ${u.quiz_avg}%` : '—')],
           ['Simulador', (u) => (u.sims_done ? `${u.sims_done} cenários` : '—')],
-        ], (u) => [activityBtn(u), btn('Revogar', 'danger', () => act(u, 'revoke'))])),
+        ], (u) => [activityBtn(u), btn('Revogar', 'danger', () => act(u, 'revoke')), btn('Banir', 'danger', () => act(u, 'ban'))])),
 
       announcementsAdmin(announcements),
 
       el('section', { class: 'section' },
         el('h2', { text: 'Acessos revogados' }),
         userTable(revoked, [['Usuário', nameCell], ['Último login', (u) => fmtDate(u.last_login_at)]],
-          (u) => [btn('Reativar', 'ghost', () => act(u, 'approve')), btn('Excluir', 'danger', () => act(u, 'delete'))])),
+          (u) => [btn('Reativar', 'ghost', () => act(u, 'approve')), btn('Banir', 'danger', () => act(u, 'ban')), btn('Excluir', 'danger', () => act(u, 'delete'))])),
+
+      el('section', { class: 'section' },
+        el('h2', { text: 'Banidos' }),
+        el('p', { text: 'Contas bloqueadas. Não entram e não conseguem pedir acesso de novo da mesma origem. Remover o banimento libera só o pedido — o acesso ainda depende de você.' }),
+        userTable(banned, [['Usuário', nameCell], ['Último login', (u) => fmtDate(u.last_login_at)]],
+          (u) => [btn('Remover banimento', 'ghost', () => act(u, 'unban')), btn('Excluir', 'danger', () => act(u, 'delete'))])),
 
       el('section', { class: 'section' },
         el('h2', { text: 'Administradores' }),
