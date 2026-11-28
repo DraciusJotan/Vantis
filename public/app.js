@@ -238,7 +238,7 @@
           '. Confirme a senha para pedir acesso. Um administrador vai analisar o pedido.'),
         el('label', { for: 'p2', text: 'Confirme a senha' }),
         el('input', { id: 'p2', name: 'password2', type: 'password', autocomplete: 'new-password', required: true, maxlength: 128 }),
-        el('div', { class: 'hint', text: 'Mínimo de 4 caracteres e pelo menos uma letra maiúscula.' }),
+        el('div', { class: 'hint', text: 'Mínimo de 4 caracteres, com letras maiúsculas e minúsculas.' }),
         el('label', { for: 'rn', text: 'Como os administradores reconhecem você? (opcional)' }),
         el('textarea', { id: 'rn', name: 'note', maxlength: 200, rows: 2, placeholder: 'Indicação, turma, apelido conhecido…' }),
         el('button', { class: 'btn block', type: 'submit', text: 'Pedir acesso' }),
@@ -903,7 +903,7 @@
       el('input', { id: 'cp', name: 'current', type: 'password', autocomplete: 'current-password', required: true, maxlength: 128 }),
       el('label', { for: 'np', text: 'Nova senha' }),
       el('input', { id: 'np', name: 'next', type: 'password', autocomplete: 'new-password', required: true, minlength: 4, maxlength: 128 }),
-      el('div', { class: 'hint', text: 'Mínimo de 4 caracteres e pelo menos uma letra maiúscula.' }),
+      el('div', { class: 'hint', text: 'Mínimo de 4 caracteres, com letras maiúsculas e minúsculas.' }),
       el('label', { for: 'np2', text: 'Confirme a nova senha' }),
       el('input', { id: 'np2', name: 'next2', type: 'password', autocomplete: 'new-password', required: true, maxlength: 128 }),
       el('div', { class: 'form-actions' }, el('button', { class: 'btn', type: 'submit', text: 'Alterar senha' })));

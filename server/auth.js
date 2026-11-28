@@ -48,7 +48,7 @@ function validatePassword(p) {
   if (typeof p !== 'string') return 'Senha inválida.';
   if (p.length < 4) return 'A senha precisa ter pelo menos 4 caracteres.';
   if (p.length > 128) return 'A senha pode ter no máximo 128 caracteres.';
-  if (!/\p{Lu}/u.test(p)) return 'A senha precisa ter pelo menos uma letra maiúscula.';
+  if (!/\p{Lu}/u.test(p) || !/\p{Ll}/u.test(p)) return 'A senha precisa ter letras maiúsculas e minúsculas.';
   return null;
 }
 
