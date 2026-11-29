@@ -17,3 +17,6 @@ data/
 .vercel/
 .DS_Store
 Thumbs.db
+
+# Bot do Discord: tem repositório próprio (DraciusJotan/VANTIS-SECURITY)
+discord-bot/
