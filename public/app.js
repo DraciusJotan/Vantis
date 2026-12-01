@@ -385,11 +385,28 @@
   }
 
   function progressBar(pct, label) {
-    return el('div', { class: 'bar', role: 'progressbar', 'aria-label': label, 'aria-valuenow': pct, 'aria-valuemin': 0, 'aria-valuemax': 100 },
-      el('i', { style: `width:${pct}%` }));
+    const fill = el('i', { style: 'width:0%' });
+    if (motionOK() && pct) requestAnimationFrame(() => { fill.style.transition = 'width 1s cubic-bezier(.22,.61,.36,1)'; fill.style.width = `${pct}%`; });
+    else fill.style.width = `${pct}%`;
+    return el('div', { class: 'bar', role: 'progressbar', 'aria-label': label, 'aria-valuenow': pct, 'aria-valuemin': 0, 'aria-valuemax': 100 }, fill);
   }
 
   const motionOK = () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Anima um número de 0 até o valor (ease-out). Sem movimento ou valor 0: mostra direto.
+  function countUp(node, to, { suffix = '', dur = 1000, delay = 0 } = {}) {
+    if (!motionOK() || !to) { node.textContent = `${to}${suffix}`; return; }
+    node.textContent = `0${suffix}`;
+    const run = (start) => {
+      const step = (now) => {
+        const t = Math.min(1, (now - start) / dur);
+        node.textContent = `${Math.round(to * (1 - Math.pow(1 - t, 3)))}${suffix}`;
+        if (t < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    };
+    if (delay) setTimeout(() => requestAnimationFrame(run), delay); else requestAnimationFrame(run);
+  }
 
   // Revela elementos uma vez, quando entram na tela (entrada única e discreta).
   const revealIO = 'IntersectionObserver' in window
@@ -424,11 +441,11 @@
     const target = C * (1 - pct / 100);
     fill.style.strokeDashoffset = motionOK() ? String(C) : String(target);
     const label1 = document.createElementNS(ns, 'text');
-    label1.setAttribute('x', '60'); label1.setAttribute('y', '58'); label1.setAttribute('class', 'ring-pct'); label1.textContent = `${pct}%`;
+    label1.setAttribute('x', '60'); label1.setAttribute('y', '58'); label1.setAttribute('class', 'ring-pct'); label1.textContent = motionOK() && pct ? '0%' : `${pct}%`;
     const label2 = document.createElementNS(ns, 'text');
     label2.setAttribute('x', '60'); label2.setAttribute('y', '76'); label2.setAttribute('class', 'ring-sub'); label2.textContent = 'concluído';
     svg.append(track, fill, label1, label2);
-    if (motionOK()) setTimeout(() => { fill.style.strokeDashoffset = String(target); }, 250);
+    if (motionOK()) setTimeout(() => { fill.style.strokeDashoffset = String(target); countUp(label1, pct, { suffix: '%', dur: 1050 }); }, 250);
     return svg;
   }
 
@@ -1105,7 +1122,7 @@
 
     const group = (title, desc, cards) => el('section', { class: 'pgroup' },
       el('div', { class: 'pgroup-head' }, el('h2', { text: title }), el('p', { text: desc })),
-      el('div', { class: 'pgrid' }, cards));
+      el('div', { class: 'pgrid' }, cards.map((c, i) => reveal(c, i + 1))));
 
     return [topbar('pratica'), el('main', { class: 'page practice-page' },
       el('div', { class: 'page-head' },
@@ -1571,11 +1588,11 @@
         el('a', { class: 'back', href: '#/pratica', text: '← Prática' }),
         el('h1', { text: 'Ache os sinais' }),
         el('p', { text: 'Clique nos trechos suspeitos de cada mensagem, escolha o que fazer e veja a correção comentada. Atenção: nem toda mensagem é golpe.' })),
-      el('div', { class: 'sim-list' }, scenarios.map((s) => el('a', { class: 'sim-item', href: `#/pratica/simulador/${s.id}` },
+      el('div', { class: 'sim-list' }, scenarios.map((s, i) => reveal(el('a', { class: 'sim-item', href: `#/pratica/simulador/${s.id}` },
         el('span', { class: 'sim-ch', text: s.channel }),
         el('span', { class: 't', text: s.title }),
         el('span', { class: `lvl vbadge ${sevOf(s.level)}`, text: s.level }),
-        el('span', { class: `score${s.best === null ? '' : s.best >= 70 ? ' good' : ' low'}`, text: s.best === null ? 'novo' : `${s.best}%` })))))];
+        el('span', { class: `score${s.best === null ? '' : s.best >= 70 ? ' good' : ' low'}`, text: s.best === null ? 'novo' : `${s.best}%` })), i + 1))))];
   }
 
   async function viewSimRun(id) {

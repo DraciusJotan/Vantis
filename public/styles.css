@@ -1100,3 +1100,46 @@ dialog::backdrop { background: rgba(5, 2, 3, 0.6); -webkit-backdrop-filter: blur
   .topnav { padding: 3px; }
   .topnav a { padding: 6px 10px; }
 }
+
+/* ================= Movimento e vida (respeita prefers-reduced-motion) ================= */
+@media (prefers-reduced-motion: no-preference) {
+  /* Cartões interativos sobem de leve e ganham sombra ao passar o mouse */
+  .course, .sim-item, .search-result, .saved-item, .websim-card, .set-card, .tool-row a {
+    transition: transform .2s cubic-bezier(.22,.61,.36,1), border-color .2s ease, box-shadow .2s ease;
+  }
+  .course:hover, .sim-item:hover, .search-result:hover, .saved-item:hover, .websim-card:hover {
+    transform: translateY(-3px); box-shadow: 0 18px 40px -24px rgba(0,0,0,.9);
+  }
+
+  /* Botões: brilho vermelho ao passar o mouse, afundam ao clicar */
+  .btn { transition: background .15s ease, box-shadow .2s ease, transform .08s ease; }
+  .btn:not(.ghost):not(.danger):hover { box-shadow: 0 10px 26px -10px rgba(226,59,72,.7); }
+  .btn:active { transform: translateY(1px) scale(.99); }
+
+  /* Itens da navegação reagem ao mouse */
+  .topnav a { transition: color .15s ease, background .15s ease, transform .12s ease; }
+  .topnav a:not(.active):hover { transform: translateY(-1px); }
+
+  /* Selo "Comece por aqui" pulsa discretamente, puxando o olhar */
+  .pcard-flag { animation: flag-pulse 2.6s ease-in-out infinite; }
+  @keyframes flag-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(226,59,72,0); }
+    50% { box-shadow: 0 0 0 5px rgba(226,59,72,.14); }
+  }
+
+  /* Brilho ambiente respirando atrás do hero (sobre o radar já existente) */
+  .hero { position: relative; }
+  .hero::before {
+    content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+    background: radial-gradient(55% 80% at 22% 10%, rgba(226,59,72,.20), transparent 70%);
+    animation: hero-glow 7s ease-in-out infinite;
+  }
+  .hero > * { position: relative; z-index: 1; }
+  @keyframes hero-glow { 0%, 100% { opacity: .5; } 50% { opacity: .95; } }
+
+  /* Entrada suave da nota do quiz */
+  .quiz-result { animation: rise .45s cubic-bezier(.22,.61,.36,1) both; }
+
+  /* Pontuação do simulador também aparece com vida */
+  .sim-result .sim-score { animation: rise .45s cubic-bezier(.22,.61,.36,1) both; }
+}
