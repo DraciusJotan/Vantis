@@ -142,6 +142,8 @@ addColumn('users', 'hide_activity', 'INTEGER NOT NULL DEFAULT 0');
 // para barrar a criação de "outra conta" pela mesma origem.
 addColumn('users', 'banned', 'INTEGER NOT NULL DEFAULT 0');
 addColumn('users', 'reg_ip_hash', 'TEXT');
+// Foto de perfil opcional, guardada como data URL (imagem já recortada/comprimida no navegador).
+addColumn('users', 'avatar', 'TEXT');
 // Contexto de cada sessão. O IP NÃO é guardado: só a versão mascarada e o local aproximado.
 addColumn('sessions', 'device', "TEXT NOT NULL DEFAULT ''");
 addColumn('sessions', 'device_type', "TEXT NOT NULL DEFAULT ''");

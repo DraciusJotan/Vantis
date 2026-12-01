@@ -96,7 +96,7 @@ function clientIp(req) {
   return req.socket.remoteAddress || 'unknown';
 }
 
-function readJson(req) {
+function readJson(req, maxBytes = MAX_BODY) {
   return new Promise((resolve, reject) => {
     const ct = String(req.headers['content-type'] || '');
     if (!ct.startsWith('application/json')) return reject(Object.assign(new Error('Tipo de conteúdo inválido.'), { status: 415 }));
@@ -106,7 +106,7 @@ function readJson(req) {
       const size = Buffer.byteLength(Buffer.isBuffer(parsed)
         ? parsed
         : typeof parsed === 'string' ? parsed : JSON.stringify(parsed) || '');
-      if (size > MAX_BODY) return reject(Object.assign(new Error('Requisição muito grande.'), { status: 413 }));
+      if (size > maxBytes) return reject(Object.assign(new Error('Requisição muito grande.'), { status: 413 }));
       if (Buffer.isBuffer(parsed)) {
         try { parsed = JSON.parse(parsed.toString('utf8')); }
         catch { return reject(Object.assign(new Error('JSON inválido.'), { status: 400 })); }
@@ -117,7 +117,7 @@ function readJson(req) {
     const chunks = [];
     req.on('data', (c) => {
       size += c.length;
-      if (size > MAX_BODY) { reject(Object.assign(new Error('Requisição muito grande.'), { status: 413 })); req.destroy(); return; }
+      if (size > maxBytes) { reject(Object.assign(new Error('Requisição muito grande.'), { status: 413 })); req.destroy(); return; }
       chunks.push(c);
     });
     req.on('end', () => {
@@ -277,7 +277,27 @@ async function handleApi(req, res, url, ctx) {
 
   if (method === 'GET' && p === '/api/me') {
     if (!user) return json(res, 200, { user: null });
-    return json(res, 200, { user: { username: user.username, nickname: user.nickname, role: user.role, status: user.status } });
+    const prof = await db.prepare('SELECT avatar FROM users WHERE id = ?').get(user.id);
+    return json(res, 200, { user: { username: user.username, nickname: user.nickname, role: user.role, status: user.status, avatar: prof ? prof.avatar : null } });
+  }
+
+  // Foto de perfil: a imagem já chega recortada e comprimida do navegador, como data URL.
+  if (method === 'POST' && p === '/api/me/avatar') {
+    const u = requireUser();
+    const { avatar } = await readJson(req, 256 * 1024);
+    if (typeof avatar !== 'string' || !/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(avatar)) {
+      throw httpError(400, 'Imagem inválida. Envie um PNG, JPG ou WebP.');
+    }
+    if (avatar.length > 200 * 1024) throw httpError(413, 'A imagem ficou grande demais. Tente outra.');
+    await db.prepare('UPDATE users SET avatar = ? WHERE id = ?').run(avatar, u.id);
+    await audit(u.username, 'atualizou a foto de perfil', null);
+    return json(res, 200, { avatar });
+  }
+  if (method === 'POST' && p === '/api/me/avatar/remove') {
+    const u = requireUser();
+    await db.prepare('UPDATE users SET avatar = NULL WHERE id = ?').run(u.id);
+    await audit(u.username, 'removeu a foto de perfil', null);
+    return json(res, 200, { ok: true });
   }
 
   // Apelido: opcional e alterável. O nome de usuário NÃO pode ser alterado e continua sempre visível.

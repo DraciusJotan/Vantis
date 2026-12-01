@@ -320,11 +320,40 @@
 
   const initialOf = (u) => firstName(u).slice(0, 1).toUpperCase();
 
+  // Avatar: mostra a foto do usuário quando existe; senão, a inicial. `cls` = 'lg' | 'xl' | 'xxl'.
+  function avatarNode(u, cls = '') {
+    const base = `avatar ${cls}`.trim();
+    if (u && u.avatar) return el('span', { class: `${base} has-img`, 'aria-hidden': 'true' }, el('img', { class: 'avatar-img', src: u.avatar, alt: '' }));
+    return el('span', { class: base, 'aria-hidden': 'true', text: initialOf(u) });
+  }
+
+  // Lê o arquivo de imagem, recorta no centro em quadrado e comprime — tudo no navegador.
+  function fileToAvatarDataUrl(file) {
+    return new Promise((resolve, reject) => {
+      if (!file || !/^image\//.test(file.type)) return reject(new Error('Escolha um arquivo de imagem.'));
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        const side = Math.min(img.naturalWidth, img.naturalHeight);
+        if (!side) return reject(new Error('Imagem inválida.'));
+        const S = 256;
+        const canvas = document.createElement('canvas');
+        canvas.width = S; canvas.height = S;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, S, S);
+        resolve(canvas.toDataURL('image/jpeg', 0.82));
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Não foi possível ler a imagem.')); };
+      img.src = url;
+    });
+  }
+
   // Menu da conta: abre no clique, navega com as setas, fecha com Esc, Tab ou clique fora.
   function profileMenu() {
     const u = state.user;
     const btn = el('button', { class: 'profile-btn', type: 'button', 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-controls': 'profile-menu' },
-      el('span', { class: 'avatar', 'aria-hidden': 'true', text: initialOf(u) }),
+      avatarNode(u),
       el('span', { class: 'profile-name', 'aria-hidden': 'true', text: firstName(u) }),
       el('span', { class: 'chev', 'aria-hidden': 'true' }),
       el('span', { class: 'sr-only', text: `Menu da conta de ${whoText(u.username, u.nickname)}` }));
@@ -337,7 +366,7 @@
     ].filter(Boolean);
     const menu = el('div', { class: 'menu', id: 'profile-menu', role: 'menu', 'aria-label': 'Conta', hidden: true },
       el('div', { class: 'menu-head' },
-        el('span', { class: 'avatar lg', 'aria-hidden': 'true', text: initialOf(u) }),
+        avatarNode(u, 'lg'),
         el('div', {},
           el('b', { text: firstName(u) }),
           el('small', { text: `@${u.username}` }),
@@ -1011,6 +1040,42 @@
       }
     });
 
+    // Foto de perfil: escolher/trocar/remover (recorte e compressão no navegador)
+    const fileInput = el('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp', class: 'sr-only' });
+    const chooseBtn = el('button', { class: 'btn', type: 'button', text: u.avatar ? 'Trocar foto' : 'Escolher foto' });
+    const removeBtn = el('button', { class: 'btn ghost', type: 'button', text: 'Remover' });
+    const setPhotoBusy = (on) => { chooseBtn.disabled = on; removeBtn.disabled = on; };
+    chooseBtn.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', async () => {
+      const file = fileInput.files && fileInput.files[0];
+      fileInput.value = '';
+      if (!file) return;
+      setPhotoBusy(true);
+      try {
+        const dataUrl = await fileToAvatarDataUrl(file);
+        const { avatar } = await api('/api/me/avatar', { method: 'POST', body: { avatar: dataUrl } });
+        state.user.avatar = avatar;
+        toast('Foto de perfil atualizada.', 'success');
+        route();
+      } catch (err) { setPhotoBusy(false); toast(err.message, 'error'); }
+    });
+    removeBtn.addEventListener('click', async () => {
+      if (!(await confirmDialog('Remover a foto de perfil?', 'Sua conta volta a mostrar a inicial do nome.', 'Remover'))) return;
+      setPhotoBusy(true);
+      try {
+        await api('/api/me/avatar/remove', { method: 'POST' });
+        state.user.avatar = null;
+        toast('Foto removida.', 'success');
+        route();
+      } catch (err) { setPhotoBusy(false); toast(err.message, 'error'); }
+    });
+    const photoBody = el('div', { class: 'photo-edit' },
+      avatarNode(u, 'xl'),
+      el('div', {},
+        el('div', { class: 'form-actions' }, chooseBtn, u.avatar ? removeBtn : null),
+        el('p', { class: 'hint', text: 'PNG, JPG ou WebP. A imagem é recortada em quadrado automaticamente.' })),
+      fileInput);
+
     // Números com contagem animada (denominador discreto)
     const statCard = (done, total, label) => el('div', { class: 'stat' },
       el('b', {}, el('span', { class: 'js-count', 'data-to': String(done), text: '0' }), el('span', { class: 'stat-of', text: `/${total}` })),
@@ -1026,7 +1091,7 @@
       el('header', { class: 'profile-hero' },
         el('div', { class: 'profile-cover', 'aria-hidden': 'true' }),
         el('div', { class: 'profile-id' },
-          el('span', { class: 'avatar xxl', 'aria-hidden': 'true', text: initialOf(u) }),
+          avatarNode(u, 'xxl'),
           el('div', { class: 'profile-id-text' },
             el('h1', { text: firstName(u) }),
             el('p', { class: 'profile-sub' },
@@ -1036,6 +1101,7 @@
       reveal(statSection, 1),
       reveal(el('section', { class: 'prof-group' },
         el('div', { class: 'section-head' }, el('div', {}, el('h2', { text: 'Conta' }), el('p', { text: 'Como você aparece e a sua meta de estudo.' }))),
+        card('Foto de perfil', 'Escolha uma imagem para a sua conta. Ela aparece no seu perfil e no menu do topo.', photoBody),
         card('Identificação', 'O nome de usuário é permanente e fica sempre visível. O apelido é opcional e pode mudar quando quiser.',
           [el('div', { class: 'identity' }, el('small', { text: 'Nome de usuário' }), el('b', { class: 'mono', text: `@${u.username}` })), nickForm]),
         card('Meta de estudo', 'Escolha quantos módulos gostaria de concluir em cada período móvel de sete dias. A meta é opcional.', goalForm)), 2),
