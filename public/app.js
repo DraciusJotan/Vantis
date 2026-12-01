@@ -1084,21 +1084,52 @@
   }
 
   // ---------- Prática: hub ----------
-  function viewPractice() {
-    const card = (href, tag, title, text) => el('a', { class: 'practice-card', href },
-      el('div', { class: 'eyebrow', text: tag }), el('h2', { text: title }), el('p', { text }), el('span', { class: 'go', text: 'Abrir' }));
-    return [topbar('pratica'), el('main', { class: 'page' },
+  async function viewPractice() {
+    // Métricas reais, para cada atalho dizer o que te espera. Se algo falhar, o cartão aparece sem número.
+    let sim = null, dueCount = null;
+    const [ov, rev] = await Promise.allSettled([api('/api/me/overview'), api('/api/me/review')]);
+    if (ov.status === 'fulfilled') sim = ov.value.simulator;
+    if (rev.status === 'fulfilled') dueCount = rev.value.dueCount;
+
+    const card = (href, { title, text, metric, cta, flag }) => el('a', { class: 'pcard', href },
+      flag ? el('span', { class: 'pcard-flag', text: flag }) : null,
+      el('h3', { text: title }),
+      el('p', { text }),
+      el('div', { class: 'pcard-foot' },
+        el('span', { class: 'pcard-metric', text: metric || '' }),
+        el('span', { class: 'pcard-cta', text: cta })));
+
+    const group = (title, desc, cards) => el('section', { class: 'pgroup' },
+      el('div', { class: 'pgroup-head' }, el('h2', { text: title }), el('p', { text: desc })),
+      el('div', { class: 'pgrid' }, cards));
+
+    return [topbar('pratica'), el('main', { class: 'page practice-page' },
       el('div', { class: 'page-head' },
-        el('div', { class: 'eyebrow', text: 'Prática' }),
         el('h1', { text: 'Treine na prática' }),
-        el('p', { text: 'Exercícios interativos com mensagens fictícias e uma simulação web que roda no navegador.' })),
-      el('div', { class: 'practice-grid' },
-        card('#/pratica/simulacao-web', 'Pentest', 'Simulação web no navegador', 'Compare falhas fictícias e acompanhe uma simulação de disponibilidade ao vivo — sem acessar um servidor-alvo.'),
-        card('#/pratica/simulador', 'Simulador', 'Ache os sinais', 'Mensagens fictícias de e-mail, SMS, mensageria e ligação. Marque os trechos suspeitos e escolha a conduta correta.'),
-        card('#/pratica/revisao', 'Revisão', 'Questões para revisar', 'Retome perguntas erradas em intervalos para fixar os conceitos.'),
-        card('#/pratica/flashcards', 'Revisão', 'Flashcards do glossário', 'Os termos das formações em cartões de vira-e-responde.'),
-        card('#/salvos', 'Materiais pessoais', 'Notas e favoritos', 'Acesse os módulos que marcou e suas anotações privadas.'),
-        card('#/pratica/triagem', 'Anexo A.1', 'Ficha de triagem', 'Preencha o modelo oficial de triagem para um caso fictício e baixe ou imprima.')))];
+        el('p', { text: 'Tudo aqui é fictício e roda no seu navegador — nada é feito contra sistemas reais. Comece pelos exercícios e use a revisão para fixar.' })),
+
+      group('Exercícios', 'Mão na massa, com casos fictícios.', [
+        card('#/pratica/simulacao-web', { flag: 'Comece por aqui', title: 'Simulação web no navegador',
+          text: 'Acompanhe uma simulação de disponibilidade ao vivo e compare falhas fictícias — sem tocar em nenhum servidor real.', cta: 'Praticar' }),
+        card('#/pratica/simulador', { title: 'Ache os sinais',
+          text: 'E-mails, SMS e ligações fingindo ser confiáveis. Marque o que está suspeito e escolha a conduta certa.',
+          metric: sim ? `${sim.done} de ${sim.total} cenários` : null, cta: 'Praticar' }),
+      ]),
+
+      group('Revisão', 'Fixe o que você já estudou.', [
+        card('#/pratica/revisao', { title: 'Questões para revisar',
+          text: 'As perguntas que você errou voltam em intervalos até você acertar com segurança.',
+          metric: dueCount != null ? (dueCount ? `${dueCount} para hoje` : 'Em dia, nada para hoje') : null, cta: 'Revisar' }),
+        card('#/pratica/flashcards', { title: 'Flashcards do glossário',
+          text: 'Vire o cartão e teste se você lembra o termo antes de ver a resposta.', cta: 'Abrir' }),
+      ]),
+
+      group('Seu material', 'O que é seu fica guardado aqui.', [
+        card('#/salvos', { title: 'Notas e favoritos',
+          text: 'Os módulos que você marcou e as anotações privadas da sua conta.', cta: 'Abrir' }),
+        card('#/pratica/triagem', { title: 'Ficha de triagem',
+          text: 'Preencha o modelo de triagem (Anexo A.1) para um caso fictício e baixe ou imprima.', cta: 'Abrir' }),
+      ]))];
   }
 
   // ---------- Busca e materiais salvos ----------
@@ -1879,7 +1910,7 @@
       else if ((m = hash.match(/^#\/admin\/u\/(\d{1,10})$/))) view = await viewAdminUser(m[1]);
       else if (hash === '#/buscar') view = await viewSearch();
       else if (hash === '#/salvos') view = await viewSaved();
-      else if (hash === '#/pratica') view = viewPractice();
+      else if (hash === '#/pratica') view = await viewPractice();
       else if (hash === '#/pratica/revisao') view = await viewReview();
       else if (hash === '#/pratica/simulacao-web' || hash === '#/pratica/laboratorio') view = await viewWebSimulation();
       else if (hash === '#/pratica/simulador') view = await viewSimList();

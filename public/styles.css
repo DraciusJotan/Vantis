@@ -1008,10 +1008,34 @@ input::placeholder, textarea::placeholder { color: rgba(205, 190, 187, 0.4); }
 .done-toggle, .pager a { border-color: var(--glass-edge); background: rgba(30, 18, 19, 0.4); border-radius: var(--r-md); }
 .pager a:hover { border-color: rgba(226, 59, 72, 0.4); background: rgba(40, 24, 25, 0.55); }
 
-/* ---------- prática ---------- */
-.practice-card { border-radius: var(--r-lg); background: var(--glass); border: 1px solid var(--glass-edge); box-shadow: inset 0 1px 0 var(--glass-rim); transition: border-color .18s, background .18s; }
-.practice-card:hover { border-color: rgba(226, 59, 72, 0.4); background: var(--glass-strong); }
-.practice-card .go { color: var(--signal-soft); }
+/* ---------- Prática: grupos e cartões ---------- */
+.practice-page .page-head p { max-width: 68ch; }
+.pgroup { margin-top: 38px; }
+.pgroup:first-of-type { margin-top: 30px; }
+.pgroup-head { margin: 0 0 14px; }
+.pgroup-head h2 { margin: 0; font-size: 16px; font-weight: 600; color: var(--text); }
+.pgroup-head p { margin: 3px 0 0; font-size: 13.5px; color: var(--muted); }
+.pgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.pcard {
+  position: relative; display: flex; flex-direction: column; min-height: 168px;
+  padding: 22px 22px 18px; border-radius: var(--r-lg); color: var(--text);
+  background: var(--panel); border: 1px solid var(--glass-edge); box-shadow: inset 0 1px 0 var(--glass-rim);
+  -webkit-backdrop-filter: blur(var(--glass)) saturate(1.15); backdrop-filter: blur(var(--glass)) saturate(1.15);
+  transition: border-color .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+.pcard:hover { text-decoration: none; transform: translateY(-3px); border-color: rgba(226, 59, 72, 0.45);
+  box-shadow: inset 0 1px 0 var(--glass-rim), 0 18px 40px -22px rgba(0, 0, 0, 0.85); }
+.pcard h3 { margin: 0 0 8px; font-size: 19px; }
+.pcard-flag + h3 { padding-right: 104px; }
+.pcard p { margin: 0; flex: 1; font-size: 14px; line-height: 1.55; color: var(--text-2); }
+.pcard-foot { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 18px; }
+.pcard-metric { font-size: 13px; color: var(--muted); }
+.pcard-cta { color: var(--signal-soft); font-weight: 600; font-size: 14px; }
+.pcard:hover .pcard-cta { text-decoration: underline; text-underline-offset: 3px; }
+.pcard-flag { position: absolute; top: 15px; right: 16px; font-size: 11.5px; font-weight: 600; color: var(--signal-soft);
+  background: rgba(226, 59, 72, 0.12); border: 1px solid rgba(226, 59, 72, 0.32); padding: 3px 10px; border-radius: 999px; }
+@media (max-width: 720px) { .pgrid { grid-template-columns: 1fr; } }
+
 .sim-item, .search-result, .saved-item, .websim-card { border-radius: var(--r-md); background: var(--glass); border-color: var(--glass-edge); box-shadow: inset 0 1px 0 var(--glass-rim); }
 .sim-item:hover, .search-result:hover, .saved-item:hover { border-color: rgba(226, 59, 72, 0.4); }
 .flashcard .fc-face { background: linear-gradient(160deg, rgba(48, 27, 28, 0.7), rgba(24, 14, 15, 0.7)); border-color: var(--glass-edge); border-radius: var(--r-lg); }
