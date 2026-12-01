@@ -816,6 +816,16 @@ main:focus { outline: none; }
 .vbadge.warn::before { background: var(--warn); }
 .vbadge.crit::before { background: var(--signal); }
 
+/* Placar do quiz: nota grande + selo de resultado */
+.quiz-result { display: flex; align-items: center; gap: 18px; margin-top: 16px; padding: 16px 20px; border-radius: var(--r-md); border: 1px solid var(--glass-edge); background: rgba(255, 255, 255, .02); }
+.quiz-result.pass { border-color: rgba(61, 220, 151, .32); background: rgba(61, 220, 151, .06); }
+.quiz-result.fail { border-color: rgba(242, 184, 75, .3); background: rgba(242, 184, 75, .05); }
+.quiz-score { flex: none; font-family: var(--display); font-weight: 600; font-size: 36px; line-height: 1; color: var(--text); }
+.quiz-result.pass .quiz-score { color: var(--ok); }
+.quiz-result.fail .quiz-score { color: var(--warn); }
+.quiz-result-body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.quiz-result-body p { margin: 0; color: var(--text-2); font-size: 14px; }
+
 
 /* ================================================================
    REDESIGN "console clandestino": vidro fosco sobre brasa vermelha

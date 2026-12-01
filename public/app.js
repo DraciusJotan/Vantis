@@ -1070,10 +1070,14 @@
         const r = await api(`/api/quiz/${encodeURIComponent(courseId)}/${encodeURIComponent(moduleId)}`, { method: 'POST', body: { answers } });
         markResults(f, r.results, true);
         best = best === null ? r.score : Math.max(best, r.score);
-        msg.className = `quiz-msg ${r.passed ? 'success' : 'error'}`;
-        msg.textContent = r.passed
-          ? `${r.score}% (${r.right}/${r.total}) — aprovado! Módulo concluído.`
-          : `${r.score}% (${r.right}/${r.total}) — revise as explicações e tente de novo (mínimo ${r.passMark}%).`;
+        msg.className = `quiz-result ${r.passed ? 'pass' : 'fail'}`;
+        msg.replaceChildren(
+          el('span', { class: 'quiz-score', text: `${r.score}%` }),
+          el('div', { class: 'quiz-result-body' },
+            el('span', { class: `vbadge ${r.passed ? 'ok' : 'warn'}`, text: r.passed ? 'Aprovado' : 'Quase lá' }),
+            el('p', { text: r.passed
+              ? `${r.right} de ${r.total} certas — módulo concluído.`
+              : `${r.right} de ${r.total} certas. Revise as explicações e tente de novo (mínimo ${r.passMark}%).` })));
         btn.replaceWith(el('button', { class: 'btn ghost', type: 'button', onclick: start, text: 'Refazer quiz' }));
         if (r.passed) onPass();
       });
