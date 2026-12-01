@@ -1150,7 +1150,6 @@ dialog::backdrop { background: rgba(5, 2, 3, 0.6); -webkit-backdrop-filter: blur
     background: radial-gradient(55% 80% at 22% 10%, rgba(226,59,72,.20), transparent 70%);
     animation: hero-glow 7s ease-in-out infinite;
   }
-  .hero > * { position: relative; z-index: 1; }
   @keyframes hero-glow { 0%, 100% { opacity: .5; } 50% { opacity: .95; } }
 
   /* Entrada suave da nota do quiz */
