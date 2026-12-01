@@ -1561,16 +1561,16 @@
   // ---------- Simulador ----------
   async function viewSimList() {
     const { scenarios } = await api('/api/sim');
+    const sevOf = (lv) => (/b[aá]sic/i.test(lv) ? 'ok' : /avan/i.test(lv) ? 'crit' : 'warn');
     return [topbar('pratica'), el('main', { class: 'page' },
       el('div', { class: 'page-head' },
         el('a', { class: 'back', href: '#/pratica', text: '← Prática' }),
-        el('div', { class: 'eyebrow', text: 'Simulador' }),
         el('h1', { text: 'Ache os sinais' }),
         el('p', { text: 'Clique nos trechos suspeitos de cada mensagem, escolha o que fazer e veja a correção comentada. Atenção: nem toda mensagem é golpe.' })),
       el('div', { class: 'sim-list' }, scenarios.map((s) => el('a', { class: 'sim-item', href: `#/pratica/simulador/${s.id}` },
-        el('span', { class: 'pill', text: s.channel }),
+        el('span', { class: 'sim-ch', text: s.channel }),
         el('span', { class: 't', text: s.title }),
-        el('span', { class: 'lvl', text: s.level }),
+        el('span', { class: `lvl vbadge ${sevOf(s.level)}`, text: s.level }),
         el('span', { class: `score${s.best === null ? '' : s.best >= 70 ? ' good' : ' low'}`, text: s.best === null ? 'novo' : `${s.best}%` })))))];
   }
 
