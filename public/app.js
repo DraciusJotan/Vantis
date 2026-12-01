@@ -1011,29 +1011,43 @@
       }
     });
 
+    // Números com contagem animada (denominador discreto)
+    const statCard = (done, total, label) => el('div', { class: 'stat' },
+      el('b', {}, el('span', { class: 'js-count', 'data-to': String(done), text: '0' }), el('span', { class: 'stat-of', text: `/${total}` })),
+      el('span', { text: label }));
+    const statSection = el('div', { class: 'stats' },
+      statCard(ov.modules.done, ov.modules.total, 'módulos concluídos'),
+      statCard(ov.quizzes.done, ov.quizzes.total, `questionários · ${avg(ov.quizzes.avg)}`),
+      statCard(ov.simulator.done, ov.simulator.total, `cenários · ${avg(ov.simulator.avg)}`));
+    requestAnimationFrame(() => statSection.querySelectorAll('.js-count')
+      .forEach((n) => countUp(n, Number(n.dataset.to), { dur: 900, delay: 250 })));
+
     return [topbar(''), el('main', { class: 'page profile-page' },
       el('header', { class: 'profile-hero' },
-        el('span', { class: 'avatar xl', 'aria-hidden': 'true', text: initialOf(u) }),
-        el('div', {},
-          el('h1', { text: firstName(u) }),
-          el('p', { class: 'profile-sub' },
-            el('span', { class: 'mono', text: `@${u.username}` }),
-            u.role === 'admin' ? el('span', { class: 'role-tag', text: 'Administrador' }) : null,
-            el('span', { text: `Membro desde ${dateOnly(ov.memberSince)}` })))),
-      el('div', { class: 'stats' },
-        el('div', { class: 'stat' }, el('b', { text: `${ov.modules.done}/${ov.modules.total}` }), el('span', { text: 'módulos concluídos' })),
-        el('div', { class: 'stat' }, el('b', { text: `${ov.quizzes.done}/${ov.quizzes.total}` }), el('span', { text: `questionários feitos, ${avg(ov.quizzes.avg)}` })),
-        el('div', { class: 'stat' }, el('b', { text: `${ov.simulator.done}/${ov.simulator.total}` }), el('span', { text: `cenários do simulador, ${avg(ov.simulator.avg)}` }))),
-      card('Meta de estudo', 'Escolha quantos módulos gostaria de concluir em cada período móvel de sete dias. A meta é opcional.', goalForm),
-      card('Identificação', 'O nome de usuário é permanente e fica sempre visível. O apelido é opcional e pode mudar quando quiser.',
-        [el('div', { class: 'identity' }, el('small', { text: 'Nome de usuário' }), el('b', { class: 'mono', text: `@${u.username}` })), nickForm]),
-      card('Senha', 'Use uma senha que você não usa em nenhum outro site. Ao trocar, as outras sessões abertas são encerradas.', pwForm),
-      card('Sessões', 'Onde sua conta está conectada agora. Se aparecer algo que você não reconhece, encerre a sessão e troque a senha.',
-        [sessionList(sess.sessions, revokeOwn),
-          el('div', { class: 'form-actions' }, logoutAll),
-          el('h3', { class: 'sub-h', text: 'Entradas recentes' }),
-          historyTable(sess.history),
-          geoCredit(sess.geo)]))];
+        el('div', { class: 'profile-cover', 'aria-hidden': 'true' }),
+        el('div', { class: 'profile-id' },
+          el('span', { class: 'avatar xxl', 'aria-hidden': 'true', text: initialOf(u) }),
+          el('div', { class: 'profile-id-text' },
+            el('h1', { text: firstName(u) }),
+            el('p', { class: 'profile-sub' },
+              el('span', { class: 'mono', text: `@${u.username}` }),
+              u.role === 'admin' ? el('span', { class: 'role-tag', text: 'Administrador' }) : null,
+              el('span', { text: `Membro desde ${dateOnly(ov.memberSince)}` }))))),
+      reveal(statSection, 1),
+      reveal(el('section', { class: 'prof-group' },
+        el('div', { class: 'section-head' }, el('div', {}, el('h2', { text: 'Conta' }), el('p', { text: 'Como você aparece e a sua meta de estudo.' }))),
+        card('Identificação', 'O nome de usuário é permanente e fica sempre visível. O apelido é opcional e pode mudar quando quiser.',
+          [el('div', { class: 'identity' }, el('small', { text: 'Nome de usuário' }), el('b', { class: 'mono', text: `@${u.username}` })), nickForm]),
+        card('Meta de estudo', 'Escolha quantos módulos gostaria de concluir em cada período móvel de sete dias. A meta é opcional.', goalForm)), 2),
+      reveal(el('section', { class: 'prof-group' },
+        el('div', { class: 'section-head' }, el('div', {}, el('h2', { text: 'Segurança' }), el('p', { text: 'Sua senha e os dispositivos conectados agora à sua conta.' }))),
+        card('Senha', 'Use uma senha que você não usa em nenhum outro site. Ao trocar, as outras sessões abertas são encerradas.', pwForm),
+        card('Sessões', 'Onde sua conta está conectada agora. Se aparecer algo que você não reconhece, encerre a sessão e troque a senha.',
+          [sessionList(sess.sessions, revokeOwn),
+            el('div', { class: 'form-actions' }, logoutAll),
+            el('h3', { class: 'sub-h', text: 'Entradas recentes' }),
+            historyTable(sess.history),
+            geoCredit(sess.geo)])), 3))];
   }
 
   // ---------- Questões ----------

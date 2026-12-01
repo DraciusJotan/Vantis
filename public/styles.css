@@ -538,7 +538,23 @@ main:focus { outline: none; }
 
 /* Página de perfil */
 .profile-page { max-width: 900px; }
-.profile-hero { display: flex; align-items: center; gap: 20px; margin-bottom: 26px; }
+/* Hero com banner: capa em gradiente e avatar grande sobreposto */
+.profile-hero { display: block; position: relative; margin-bottom: 28px; }
+.profile-cover { height: 118px; border-radius: var(--r-lg) var(--r-lg) 0 0; border: 1px solid var(--glass-edge); border-bottom: 0; overflow: hidden;
+  background: radial-gradient(85% 170% at 18% -40%, rgba(226, 59, 72, .40), transparent 58%), linear-gradient(120deg, #2a1517, #150c0d); }
+.profile-id { display: flex; align-items: flex-end; gap: 18px; padding: 0 24px; margin-top: -42px; }
+.profile-id-text { padding-bottom: 6px; min-width: 0; }
+.profile-id-text h1 { margin: 0 0 5px; font-size: 30px; }
+.avatar.xxl { width: 94px; height: 94px; font-size: 38px; border-width: 3px; border-color: var(--glass-rim); box-shadow: 0 10px 26px rgba(0, 0, 0, .55); }
+.prof-group { margin-top: 34px; }
+.prof-group .section-head { margin-bottom: 2px; }
+.prof-group .set-card:first-of-type { border-top: 0; padding-top: 18px; }
+.stat-of { color: var(--muted); font-weight: 500; font-size: .6em; margin-left: 1px; }
+@media (max-width: 620px) {
+  .avatar.xxl { width: 72px; height: 72px; font-size: 30px; }
+  .profile-id { margin-top: -34px; gap: 14px; }
+  .profile-id-text h1 { font-size: 26px; }
+}
 .profile-hero h1 { margin: 0 0 4px; font-size: 32px; }
 .profile-sub { margin: 0; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; color: var(--muted); font-size: 14px; }
 .profile-sub .role-tag { margin: 0; }
