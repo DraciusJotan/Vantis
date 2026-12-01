@@ -750,10 +750,10 @@
     const paint = () => {
       const rows = active === 'todos' ? enriched : enriched.filter((e) => e.cat === active);
       body.replaceChildren(rows.length
-        ? el('div', { class: 'table-wrap' }, el('table', { class: 'audit' }, el('tbody', {},
-            rows.map((ev) => el('tr', {},
-              el('td', { text: fmtDate(ev.at) }),
-              el('td', {}, el('span', { class: `audit-tag ${ev.cat}` }), ev.text))))))
+        ? el('ul', { class: 'feed' }, rows.map((ev) => el('li', { class: `feed-item ${ev.cat}` },
+            el('span', { class: 'feed-dot', 'aria-hidden': 'true' }),
+            el('span', { class: 'feed-text', text: ev.text }),
+            el('time', { class: 'feed-time', text: relTime(ev.at), title: fmtDate(ev.at) }))))
         : el('div', { class: 'empty', text: 'Nenhum evento neste filtro.' }));
       chips.querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.key === active)));
     };
